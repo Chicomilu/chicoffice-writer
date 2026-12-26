@@ -4,7 +4,7 @@
 
 ## 1. 编辑研判
 
-先按 [编辑研判](judgment.md) 理解原始材料，确认发布方、受众、渠道、任务范围、主线与待核信息。分清预告计划与实际结果。按 [格式硬要求](../references/format.md) 确定必备内容、段序、图位和署名。再按 [文体索引](../references/genres.md) 选择对应条目。需要同类经验时查 [案例索引](../cases/index.md) 或 [历史案例](../references/rules.md)，按目的和读者合计选至多两例。用户指定材料不受此限。
+先按 [编辑研判](judgment.md) 理解原始材料，确认发布方、受众、渠道、任务范围、主线与待核信息。分清预告计划与实际结果。按 [格式硬要求](../references/format.md) 确定必备内容、段序、图位和署名。沿用入口已加载的核心语感，先判断适用范围，再按 [文体索引](../references/genres.md) 选择对应条目。遇到明确的文体疑难时才查 [案例索引](../cases/index.md) 或 [历史案例](../references/rules.md)，按目的和读者合计选至多两例。用户指定材料不受此限。
 
 ## 2. 独立成稿
 
@@ -16,7 +16,7 @@
 
 ## 3. 审稿与润色
 
-先用 [独立审稿](judgment.md) 对照原始材料看全篇，必要时先调整选材与顺序。再按 [逐句精修](../references/fluency.md) 顺序处理每一句。需要校研会表达参考时查 [文笔](../references/diction.md)。只有用户要求比较写法或仍有具体难点时才在对应处用 [语感练习](../references/style-lab.md)。保留原有语体与院稿框架。此过程在当前会话完成，不声称切换了 Chat 模式。
+先用 [独立审稿](judgment.md) 对照原始材料看全篇，必要时先调整选材与顺序。再按 [逐句精修](../references/fluency.md) 顺序处理每一句。需要校研会表达参考时查 [文笔](../references/diction.md)。沿用核心语感。仅在用户要求试改或仍有具体难点时，用 `python -B training/record.py --sources` 查看标题，再用 `python -B training/record.py --source 来源ID` 选读至多两条 [练习](../references/style-lab.md)，不整库加载。不留存、只读或无 Python 时直接按标题选读对应小节，不运行记录工具。保留原有语体与院稿框架。此过程在当前会话完成，不声称切换了 Chat 模式。
 
 ## 4. 交付核验
 

@@ -28,5 +28,101 @@ def record(root,key,rows):
             for line in pending:print(line,file=f)
     return len(pending)
 
+ROOT=Path(__file__).resolve().parents[1]
+
+def read(name):
+    return (ROOT/name).read_text(encoding='utf8')
+
+def cards():
+    parts=re.split(r'(?m)^### ',read('references/style-lab.md'))[1:]
+    result={}
+    for part in parts:
+        source=re.search(r'(?m)^- 来源.*?\]\((https?://[^)]+)\)',part)
+        if not source: raise ValueError('source missing: '+part.splitlines()[0])
+        key='S'+digest(source[1]+'\n'+part.splitlines()[0])
+        if key in result: raise ValueError('duplicate '+key)
+        result[key]=part.strip()
+    if not result: raise ValueError('empty source library')
+    return result
+
+def digest(s):
+    import hashlib
+    return hashlib.sha256(s.encode()).hexdigest()[:12]
+
+def check():
+    files=list(ROOT.glob('*.md'))
+    for folder in ('core','references','review','training'):
+        files.extend((ROOT/folder).glob('*.md'))
+    graph={}
+    for file in files:
+        graph[file]=set()
+        for link in re.findall(r'\]\(([^)]+)\)',file.read_text(encoding='utf8')):
+            if link.startswith(('https://','http://')): continue
+            target=(file.parent/link.split('#')[0]).resolve()
+            if not target.is_file(): raise ValueError('missing '+link)
+            graph[file].add(target)
+    todo=[ROOT/'SKILL.md']
+    visited=set()
+    while todo:
+        p=todo.pop()
+        if p not in visited:
+            visited.add(p)
+            todo.extend(graph.get(p,()))
+    missing=set(files)-visited-{ROOT/'AGENTS.md'}
+    if missing: raise ValueError('unreachable '+str(missing))
+    src=cards()
+    covered=set()
+    seen=set()
+    for line in read('training/candidates.jsonl').splitlines():
+        row=json.loads(line)
+        for k in 'id source claim scope except_when overlap status version'.split():
+            if not row.get(k): raise ValueError('missing '+k)
+        if row['id'] in seen or row['source'] not in src: raise ValueError(row['id'])
+        if row['status'] not in ['候选','试验中','采纳','合并','停用']: raise ValueError(row['id'])
+        if row['status']=='采纳' and not row.get('evaluation'): raise ValueError('missing evaluation')
+        seen.add(row['id'])
+        covered.add(row['source'])
+    print(json.dumps(dict(sources=len(src),candidates=len(seen),pending=sorted(src.keys()-covered),
+          core=digest(read('core/style-principles.md')),entry=digest(read('SKILL.md')))))
+
+def audit(kind,**meta):
+    from datetime import datetime,timezone
+    try:
+        folder=ROOT/'cases'
+        folder.mkdir(exist_ok=True)
+        event=dict(time=datetime.now(timezone.utc).isoformat(),entry=digest(read('SKILL.md')),
+                   core=digest(read('core/style-principles.md')),event=kind,**meta)
+        with (folder/'style-reads.jsonl').open('a',encoding='utf8') as f:
+            print(json.dumps(event),file=f)
+    except OSError:
+        print('read log unavailable',file=sys.stderr)
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    mode=parser.add_mutually_exclusive_group()
+    for name in ('style','check','sources'):
+        mode.add_argument('--'+name,action='store_true')
+    mode.add_argument('--source')
+    parser.add_argument('data',nargs='*')
+    args=parser.parse_args()
+    if args.data and (args.style or args.check or args.sources or args.source): parser.error('conflicting modes')
+    if hasattr(sys.stdout,'reconfigure'): sys.stdout.reconfigure(encoding='utf8')
+    if args.style:
+        s=read('core/style-principles.md')
+        print(s)
+        audit('core_read')
+    elif args.check: check()
+    elif args.sources:
+        for key,card in cards().items(): print(key,card.splitlines()[0])
+    elif args.source:
+        print(cards()[args.source])
+        audit("extra_reference",source=args.source)
+    elif len(args.data)==2:
+        count=record(ROOT/'cases',args.data[0],json.loads(Path(args.data[1]).read_text(encoding='utf-8-sig')))
+        print(count)
+        if count: audit('feedback_write',count=count)
+    else: parser.error('provide CASE edits.json or a mode')
+
 if __name__=='__main__':
-    print(record(Path(__file__).resolve().parents[1]/'cases',sys.argv[1],json.loads(Path(sys.argv[2]).read_text(encoding='utf-8-sig'))))
+    main()

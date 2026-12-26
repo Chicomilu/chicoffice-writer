@@ -1,0 +1,6 @@
+{"id": "C01", "source": "Sed22b1ff80c9", "claim": "按听众理解顺序引入讨论议题", "scope": "讲座互动", "except_when": "固定尾段不能随意改写", "overlap": "lectures", "status": "候选", "version": 1, "evaluation": null}
+{"id": "C02", "source": "S840eca571d5f", "claim": "核对动作发出者和接受者", "scope": "涉及授予或领取", "except_when": "直接引语不能任意改写", "overlap": "core", "status": "候选", "version": 1, "evaluation": null}
+{"id": "C03", "source": "Sac0d00577704", "claim": "按报道目的筛选主线", "scope": "活动回顾", "except_when": "流程公告须保留必要步骤", "overlap": "judgment", "status": "候选", "version": 1, "evaluation": null}
+{"id": "C04", "source": "S22044ba3b232", "claim": "删去无信息量的展示过程", "scope": "讲座研究结果", "except_when": "展示过程本身是证据时保留", "overlap": "fluency", "status": "候选", "version": 1, "evaluation": null}
+{"id": "C05", "source": "S7c24b559f4b8", "claim": "条件变化时分别写出对应结论", "scope": "多条件研究结果", "except_when": "共同结论且条件等价可合写", "overlap": "lectures", "status": "候选", "version": 1, "evaluation": null}
+{"id": "C06", "source": "S3c33b18d1cd5", "claim": "用材料中的具体对象解释必要术语", "scope": "跨专业报道", "except_when": "专有名称或定义不得擅改", "overlap": "lectures", "status": "候选", "version": 1, "evaluation": null}
