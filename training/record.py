@@ -37,10 +37,18 @@ def cards():
     # A dated section heading belongs to the following card, not the preceding card.
     parts=re.findall(r'(?ms)^### ([^\n]+\n.*?)(?=^#{1,3} |\Z)',read('references/style-lab.md'))
     result={}
+    seen_urls={}
     for part in parts:
         source=re.search(r'(?m)^- 来源.*?\]\((https?://[^)]+)\)',part)
         if not source: raise ValueError('source missing: '+part.splitlines()[0])
-        key='S'+digest(source[1]+'\n'+part.splitlines()[0])
+        # A fragment selects a section of the same original article. Keep the
+        # existing ID calculation unchanged; reject duplicate originals instead.
+        url=source[1].split('#',1)[0]
+        title=part.splitlines()[0]
+        if url in seen_urls:
+            raise ValueError('duplicate source URL: '+url+' ('+seen_urls[url]+' / '+title+')')
+        seen_urls[url]=title
+        key='S'+digest(source[1]+'\n'+title)
         if key in result: raise ValueError('duplicate '+key)
         result[key]=part.strip()
     if not result: raise ValueError('empty source library')

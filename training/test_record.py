@@ -40,6 +40,19 @@ class RecordTests(unittest.TestCase):
         self.assertNotIn('Day 2', result[keys[0]])
         self.assertNotIn('Second', result[keys[0]])
 
+    def test_reject_duplicate_source_url_even_with_new_heading(self):
+        sample = ("### First\n- \u6765\u6e90：[a](https://example.org/a)\n"
+                  "### Duplicate\n- \u6765\u6e90：[a](https://example.org/a#part)\n")
+        with patch.object(record, 'read', return_value=sample):
+            with self.assertRaisesRegex(ValueError, 'duplicate source URL'):
+                record.cards()
+
+    def test_distinct_query_urls_not_combined(self):
+        sample = ("### First\n- \u6765\u6e90：[a](https://example.org/a?id=1)\n"
+                  "### Second\n- \u6765\u6e90：[a](https://example.org/a?id=2)\n")
+        with patch.object(record, 'read', return_value=sample):
+            self.assertEqual(len(record.cards()), 2)
+
     def health(self, data):
         out = io.StringIO()
         with patch.object(record, 'ROOT', MemoryPath(data)), contextlib.redirect_stdout(out):
